@@ -1,0 +1,17 @@
+[package]
+name = "space-tether-core"
+description = "The `tether` CLI: agent launcher, prompt runner, usage poller and skill linker"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "tether"
+path = "src/main.rs"
+
+[dependencies]
+space-tether-common.workspace = true
+anyhow.workspace = true
+clap.workspace = true

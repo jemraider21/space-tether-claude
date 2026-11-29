@@ -1,0 +1,11 @@
+[Unit]
+Description=Space Tether crash watcher
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/space-tether-crash
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

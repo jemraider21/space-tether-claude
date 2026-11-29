@@ -1,0 +1,6 @@
+[Unit]
+Description=Space Tether usage sync
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/tether usage-sync
