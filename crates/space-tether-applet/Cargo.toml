@@ -7,5 +7,14 @@ rust-version.workspace = true
 repository.workspace = true
 publish.workspace = true
 
+[[bin]]
+name = "space-tether-applet"
+path = "src/main.rs"
+
 [dependencies]
 space-tether-common.workspace = true
+anyhow.workspace = true
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+libcosmic.workspace = true
+notify.workspace = true
+tokio.workspace = true

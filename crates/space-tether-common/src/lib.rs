@@ -7,6 +7,7 @@ pub mod agents;
 pub mod config;
 pub mod guardrails;
 pub mod ipc;
+pub mod launch;
 pub mod paths;
 pub mod providers;
 pub mod ron_safety;
