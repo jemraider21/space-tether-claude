@@ -68,3 +68,7 @@ Add hooks to `~/.claude/settings.json` so the watch applet learns when a session
 2. **Panel centerpiece:** `space-tether-applet` and the 15-minute `usage-sync` timer.
 3. **Desktop hub:** `space-tether-app` with sidebar views, built-in chat, model picker, guardrails and tool installers.
 4. **Automation:** `skills/` pack, `space-tether-crash`, and `space-tether-watch`.
+
+## License
+
+GPL-3.0-only. See [LICENSE](LICENSE).
