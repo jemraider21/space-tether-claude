@@ -1,8 +1,8 @@
-//! Space Tether panel applet: usage popup and quick launcher (libcosmic). Phase 2.
+//! Space Tether panel applet: default-agent switcher, quota bars and quick launcher.
 
-fn main() {
-    println!(
-        "{}: panel applet not implemented yet",
-        space_tether_common::APP_ID
-    );
+mod applet;
+mod watch;
+
+fn main() -> cosmic::iced::Result {
+    cosmic::applet::run::<applet::Applet>(())
 }

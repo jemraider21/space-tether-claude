@@ -11,7 +11,7 @@ use space_tether_common::providers::{self, ModelCache};
 use space_tether_common::runner::{CommandRunner, NativeRunner};
 use space_tether_common::sync::SyncRepo;
 use space_tether_common::tools::{AuthState, Install, Location};
-use space_tether_common::{paths, secrets, skills, terminal, tools, usage};
+use space_tether_common::{launch, paths, secrets, skills, terminal, tools, usage};
 
 fn load() -> Result<(ConfigStore, Config)> {
     let store = ConfigStore::standard();
@@ -28,38 +28,6 @@ fn agent<'a>(
         let known: Vec<_> = cfg.agents.iter().map(|a| a.name.as_str()).collect();
         format!("unknown agent {name:?} (known: {})", known.join(", "))
     })
-}
-
-/// The launch directory: the current dir, or `fallback_workdir` when invoked from `$HOME`.
-fn workdir(cfg: &Config, explicit: Option<PathBuf>) -> PathBuf {
-    if let Some(d) = explicit {
-        return d;
-    }
-    let home = paths::home();
-    let cwd = std::env::current_dir().unwrap_or_else(|_| home.clone());
-    if cwd == home {
-        let fallback = paths::expand_tilde(&cfg.fallback_workdir);
-        if fallback.is_dir() {
-            return fallback;
-        }
-    }
-    cwd
-}
-
-fn shell_quote(argv: &[String]) -> String {
-    argv.iter()
-        .map(|a| {
-            if !a.is_empty()
-                && a.chars()
-                    .all(|c| c.is_ascii_alphanumeric() || "-_./=:%+@".contains(c))
-            {
-                a.clone()
-            } else {
-                format!("'{}'", a.replace('\'', r"'\''"))
-            }
-        })
-        .collect::<Vec<_>>()
-        .join(" ")
 }
 
 #[derive(Args)]
@@ -83,34 +51,19 @@ pub struct LaunchArgs {
 
 pub async fn launch(a: LaunchArgs) -> Result<()> {
     let (_, cfg) = load()?;
-    let profile = agent(&cfg, a.agent.as_deref())?;
-    let dir = workdir(&cfg, a.workdir);
+    let dir = launch::workdir(&cfg, a.workdir.as_deref());
     let trigger = if a.automated {
         Trigger::Automated
     } else {
         Trigger::Interactive
     };
-    let guard = cfg.guardrails.resolve(&profile.name, trigger, &dir);
-    let inner = profile.interactive_argv(guard, a.prompt.as_deref());
-    let argv = cfg.terminal.wrap(&inner, Some(&dir));
+    let plan = launch::plan(&cfg, a.agent.as_deref(), &dir, a.prompt.as_deref(), trigger)?;
     if a.dry_run {
-        println!(
-            "cd {} && {}",
-            shell_quote(&[dir.display().to_string()]),
-            shell_quote(&argv)
-        );
+        let cd = launch::shell_quote(&[plan.workdir.display().to_string()]);
+        println!("cd {cd} && {}", launch::shell_quote(&plan.argv));
         return Ok(());
     }
-    let mut cmd = NativeRunner.command(argv[0].as_ref());
-    cmd.args(&argv[1..])
-        .current_dir(&dir)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .process_group(0);
-    cmd.spawn()
-        .with_context(|| format!("starting terminal {:?}", cfg.terminal.binary))?;
-    Ok(())
+    launch::spawn(&NativeRunner, &plan)
 }
 
 #[derive(Args)]
@@ -136,13 +89,13 @@ pub async fn prompt(a: PromptArgs) -> Result<()> {
             s
         }
     };
-    let dir = workdir(&cfg, a.workdir);
+    let dir = launch::workdir(&cfg, a.workdir.as_deref());
     let guard = cfg
         .guardrails
         .resolve(&profile.name, Trigger::Interactive, &dir);
     let argv = profile.prompt_argv(guard, &text);
     if a.dry_run {
-        println!("{}", shell_quote(&argv));
+        println!("{}", launch::shell_quote(&argv));
         return Ok(());
     }
     let status = NativeRunner

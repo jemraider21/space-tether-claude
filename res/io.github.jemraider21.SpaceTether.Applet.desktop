@@ -1,0 +1,13 @@
+[Desktop Entry]
+Name=Space Tether
+Comment=AI coding agent usage and quick launcher
+Type=Application
+Exec=space-tether-applet
+Terminal=false
+StartupNotify=true
+NoDisplay=true
+Icon=utilities-terminal-symbolic
+Categories=COSMIC;
+Keywords=AI;Agent;Claude;Codex;Usage;
+X-CosmicApplet=true
+X-CosmicHoverPopup=Auto

@@ -3,7 +3,7 @@
 First-class agentic workflows, panel applets, crash diagnosis and multi-provider
 model management for [COSMIC Desktop](https://system76.com/cosmic).
 
-> **Status:** Phase 1 (foundation) in progress. `space-tether-common` and the `tether` CLI work; the GUI crates are still placeholders.
+> **Status:** Phase 2. The `tether` CLI and the panel applet work; the desktop hub, watch applet and crash daemon are still placeholders.
 > See the full [specification](docs/space-tether-spec.pdf).
 
 ## Workspace layout
@@ -28,6 +28,23 @@ cargo build
 cargo test
 cargo run -p space-tether-core -- --help   # the `tether` CLI
 ```
+
+## Install
+
+```sh
+just install    # binaries to ~/.local/bin, applet entry, systemd user units
+systemctl --user enable --now space-tether-usage-sync.timer   # poll usage every 15 minutes
+```
+
+Then add **Space Tether** in COSMIC Settings > Desktop > Panel > Configure panel applets.
+`just uninstall` removes everything again.
+
+## Panel applet
+
+Left-click opens a popup with a default-agent switcher, 5-hour and weekly quota bars, token
+counts, and Launch, Sync Now, Build Applet and Configure… actions. Middle-click launches the
+default agent in your terminal. The applet watches its config keys and `usage.json`, so changes
+from the CLI or the timer show up immediately.
 
 ## The `tether` CLI
 
